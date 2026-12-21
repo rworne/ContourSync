@@ -1,0 +1,44 @@
+name: ContourSync
+options:
+  bundleIdPrefix: com.contoursync
+  deploymentTarget:
+    iOS: '17.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    CODE_SIGN_STYLE: Automatic
+packages:
+  ContourCore:
+    path: .
+targets:
+  ContourSync:
+    type: application
+    platform: iOS
+    sources: [ContourSync]
+    dependencies:
+      - package: ContourCore
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    info:
+      path: ContourSync/Info.plist
+      properties:
+        CFBundleDisplayName: ContourSync
+        DiagnosticMeterIdentifier: $(DIAGNOSTIC_METER_IDENTIFIER)
+        DiagnosticMeterName: $(DIAGNOSTIC_METER_NAME)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+        UIBackgroundModes: [bluetooth-central]
+        NSCameraUsageDescription: Take a food photo to attach to a glucose reading.
+        NSLocationWhenInUseUsageDescription: Add a nearby area name to a glucose reading when you choose approximate location. Street addresses and exact coordinates are not saved for this option.
+        NSBluetoothAlwaysUsageDescription: Discover and connect to your glucose meter to import readings.
+        NSHealthShareUsageDescription: Read blood glucose samples to check whether a meter reading is already in Apple Health before saving it.
+        NSHealthUpdateUsageDescription: Automatically save imported glucose readings to Apple Health after checking for existing samples.
+    entitlements:
+      path: ContourSync/ContourSync.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: NO

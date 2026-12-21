@@ -1,0 +1,7 @@
+// Default non-personal build settings.
+// Copy Local.xcconfig.example to Local.xcconfig to override with your own developer settings.
+PRODUCT_BUNDLE_IDENTIFIER = com.contoursync.app
+DIAGNOSTIC_METER_IDENTIFIER =
+DIAGNOSTIC_METER_NAME =
+
+#include? "Local.xcconfig"

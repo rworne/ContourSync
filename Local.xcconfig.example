@@ -1,0 +1,7 @@
+// Copy this file to Local.xcconfig (gitignored) and fill in your local developer settings.
+// DEVELOPMENT_TEAM = YOUR_TEAM_ID
+PRODUCT_BUNDLE_IDENTIFIER = com.example.ContourSync
+
+// Optional: seed a specific paired meter for diagnostics / vendor clock-sync testing.
+// DIAGNOSTIC_METER_IDENTIFIER = 00000000-0000-0000-0000-000000000000
+// DIAGNOSTIC_METER_NAME = Contour7902H0000001

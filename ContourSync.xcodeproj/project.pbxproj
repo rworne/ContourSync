@@ -1,0 +1,371 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1AB2CA590A775E26EA9F0310 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 742C35CE458671D51B2086E7 /* AppModel.swift */; };
+		5597A0F83DB47C7CA63242FC /* ContourSyncApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4CD3A7ED6A91E956104B25A /* ContourSyncApp.swift */; };
+		8E4C7591273EBCDF271EA271 /* MeterConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D47D288F12A02628B35AEF /* MeterConnection.swift */; };
+		C2DD96CF9B50896145C23422 /* FoodPhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51FA702EB2796D1AC90BF771 /* FoodPhotoStore.swift */; };
+		D31C92C1AD3A7D08616393C0 /* AnnotationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF5DEA6559C1954EC790347 /* AnnotationEditor.swift */; };
+		F315DA49951D53371F511161 /* ClockComparisonSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A9B4D8CCAA86C6CA1F993B /* ClockComparisonSheet.swift */; };
+		F67A939784FF102E644273CC /* LocationCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAEDA645CE1C36F93A3F95C /* LocationCapture.swift */; };
+		FF3652B15D42776083F6CDA9 /* ContourCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6B7F8053FE483F8525E5A4A3 /* ContourCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		4AF071B23B4971773A81455B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		51FA702EB2796D1AC90BF771 /* FoodPhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodPhotoStore.swift; sourceTree = "<group>"; };
+		5A9F976EC3A9F57037B85DE3 /* ContourSync.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ContourSync.entitlements; sourceTree = "<group>"; };
+		623A15108CA947B73A4ECD67 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		6A173704F61FEF217AF3BAFB /* ContourSync.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ContourSync.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6CB9844FA94E04B3117AC7F3 /* ContourSync */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ContourSync; path = .; sourceTree = SOURCE_ROOT; };
+		742C35CE458671D51B2086E7 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A4CD3A7ED6A91E956104B25A /* ContourSyncApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContourSyncApp.swift; sourceTree = "<group>"; };
+		BAF5DEA6559C1954EC790347 /* AnnotationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationEditor.swift; sourceTree = "<group>"; };
+		CFAEDA645CE1C36F93A3F95C /* LocationCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationCapture.swift; sourceTree = "<group>"; };
+		D4D47D288F12A02628B35AEF /* MeterConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterConnection.swift; sourceTree = "<group>"; };
+		E3A9B4D8CCAA86C6CA1F993B /* ClockComparisonSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockComparisonSheet.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3B1BE63141D74E1085C0C54A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF3652B15D42776083F6CDA9 /* ContourCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4EC53F2344FBB75A2B9D47DA /* ContourSync */ = {
+			isa = PBXGroup;
+			children = (
+				623A15108CA947B73A4ECD67 /* Config.xcconfig */,
+			);
+			name = ContourSync;
+			path = .;
+			sourceTree = "<group>";
+		};
+		5F96DC752E8E2C2404C1D807 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6A173704F61FEF217AF3BAFB /* ContourSync.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A795030A99438B5112A20B05 /* ContourSync */ = {
+			isa = PBXGroup;
+			children = (
+				BAF5DEA6559C1954EC790347 /* AnnotationEditor.swift */,
+				742C35CE458671D51B2086E7 /* AppModel.swift */,
+				E3A9B4D8CCAA86C6CA1F993B /* ClockComparisonSheet.swift */,
+				5A9F976EC3A9F57037B85DE3 /* ContourSync.entitlements */,
+				A4CD3A7ED6A91E956104B25A /* ContourSyncApp.swift */,
+				51FA702EB2796D1AC90BF771 /* FoodPhotoStore.swift */,
+				4AF071B23B4971773A81455B /* Info.plist */,
+				CFAEDA645CE1C36F93A3F95C /* LocationCapture.swift */,
+				D4D47D288F12A02628B35AEF /* MeterConnection.swift */,
+			);
+			path = ContourSync;
+			sourceTree = "<group>";
+		};
+		AD5D2FEBEBE68CA25F73AC24 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				6CB9844FA94E04B3117AC7F3 /* ContourSync */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		C20552FA6D24FB26DD6C74F6 = {
+			isa = PBXGroup;
+			children = (
+				A795030A99438B5112A20B05 /* ContourSync */,
+				4EC53F2344FBB75A2B9D47DA /* ContourSync */,
+				AD5D2FEBEBE68CA25F73AC24 /* Packages */,
+				5F96DC752E8E2C2404C1D807 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		01376D1430894EED140EE4E7 /* ContourSync */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7420BC83BBE081D74A926748 /* Build configuration list for PBXNativeTarget "ContourSync" */;
+			buildPhases = (
+				5CCE104499F4B34DDB158D43 /* Sources */,
+				3B1BE63141D74E1085C0C54A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ContourSync;
+			packageProductDependencies = (
+				6B7F8053FE483F8525E5A4A3 /* ContourCore */,
+			);
+			productName = ContourSync;
+			productReference = 6A173704F61FEF217AF3BAFB /* ContourSync.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		89838514CD856C7C418098F6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					01376D1430894EED140EE4E7 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 22AEA65A6CDB0F7AA5978F39 /* Build configuration list for PBXProject "ContourSync" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C20552FA6D24FB26DD6C74F6;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E7267CD9C100D70ACDDC2362 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5F96DC752E8E2C2404C1D807 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				01376D1430894EED140EE4E7 /* ContourSync */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5CCE104499F4B34DDB158D43 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D31C92C1AD3A7D08616393C0 /* AnnotationEditor.swift in Sources */,
+				1AB2CA590A775E26EA9F0310 /* AppModel.swift in Sources */,
+				F315DA49951D53371F511161 /* ClockComparisonSheet.swift in Sources */,
+				5597A0F83DB47C7CA63242FC /* ContourSyncApp.swift in Sources */,
+				C2DD96CF9B50896145C23422 /* FoodPhotoStore.swift in Sources */,
+				F67A939784FF102E644273CC /* LocationCapture.swift in Sources */,
+				8E4C7591273EBCDF271EA271 /* MeterConnection.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		16CF34AC047AFDF04E301425 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4683E692E0F4F61347F72E05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 623A15108CA947B73A4ECD67 /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ContourSync/ContourSync.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ContourSync/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9BEF3BD6959D7AF8416DDD26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BC42A931B0C6814EC7D80D19 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 623A15108CA947B73A4ECD67 /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ContourSync/ContourSync.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ContourSync/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		22AEA65A6CDB0F7AA5978F39 /* Build configuration list for PBXProject "ContourSync" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16CF34AC047AFDF04E301425 /* Debug */,
+				9BEF3BD6959D7AF8416DDD26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7420BC83BBE081D74A926748 /* Build configuration list for PBXNativeTarget "ContourSync" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4683E692E0F4F61347F72E05 /* Debug */,
+				BC42A931B0C6814EC7D80D19 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E7267CD9C100D70ACDDC2362 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6B7F8053FE483F8525E5A4A3 /* ContourCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ContourCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 89838514CD856C7C418098F6 /* Project object */;
+}
