@@ -61,6 +61,30 @@ import ContourCore
         }
         scheduleHealthSync()
     }
+    func addManualReading(mgdL: Double, date: Date, annotations: ReadingAnnotations) throws {
+        guard let store else { throw MeasurementError.invalid("Local storage unavailable") }
+        guard mgdL.isFinite, mgdL > 0, mgdL <= 1000 else {
+            throw MeasurementError.invalid("Enter a valid glucose value between 1 and 1000 mg/dL")
+        }
+        guard date <= Date().addingTimeInterval(300) else {
+            throw MeasurementError.invalid("Reading time cannot be in the future")
+        }
+        try AnnotationValidation.validate(annotations)
+        let sequence = Int(date.timeIntervalSince1970.truncatingRemainder(dividingBy: 1_000_000))
+        let reading = GlucoseReading(
+            meter: "manual",
+            sequence: sequence,
+            date: date,
+            mgdL: mgdL,
+            timezone: TimeZone.current.identifier,
+            annotations: annotations
+        )
+        guard try store.insert(reading) else {
+            throw MeasurementError.invalid("A manual reading already exists for that timestamp")
+        }
+        try refresh()
+        scheduleHealthSync()
+    }
     func update(_ reading: GlucoseReading, annotations: ReadingAnnotations) throws {
         guard let store else { throw MeasurementError.invalid("Local storage unavailable") }
         try store.updateAnnotations(reading.id, annotations: annotations); try refresh(); scheduleHealthSync()
@@ -136,7 +160,8 @@ import ContourCore
     }
     func saveGlucose(_ r: GlucoseReading) async throws {
         guard healthEnabled, !Task.isCancelled else { throw CancellationError() }
-        var metadata: [String: Any] = [HKMetadataKeySyncIdentifier: HealthDuplicateCheck.syncIdentifier(r), HKMetadataKeySyncVersion: r.version, HKMetadataKeyTimeZone: r.timezone, HKMetadataKeyWasUserEntered: false, "originalUnit": "mg/dL"]
+        let isManual = r.meter == "manual"
+        var metadata: [String: Any] = [HKMetadataKeySyncIdentifier: HealthDuplicateCheck.syncIdentifier(r), HKMetadataKeySyncVersion: r.version, HKMetadataKeyTimeZone: r.timezone, HKMetadataKeyWasUserEntered: isManual, "originalUnit": "mg/dL"]
         switch r.annotations.meal {
         case .beforeMeal: metadata[HKMetadataKeyBloodGlucoseMealTime] = HKBloodGlucoseMealTime.preprandial.rawValue
         case .afterMeal: metadata[HKMetadataKeyBloodGlucoseMealTime] = HKBloodGlucoseMealTime.postprandial.rawValue
@@ -156,8 +181,13 @@ import ContourCore
         if let category = r.annotations.locationCategory { metadata[prefix + "locationCategory"] = category.rawValue }
         if let area = r.annotations.approximateLocation { metadata[prefix + "approximateLocation"] = area }
         if let captured = r.annotations.locationCapturedAt { metadata[prefix + "locationCapturedAt"] = captured.ISO8601Format() }
-        let details = bluetooth.details(for: r.meter)
-        let device = HKDevice(name: details["name"], manufacturer: details["manufacturer"], model: details["model"], hardwareVersion: details["hardware"], firmwareVersion: details["firmware"], softwareVersion: details["software"], localIdentifier: r.meter, udiDeviceIdentifier: nil)
+        let device: HKDevice?
+        if isManual {
+            device = nil
+        } else {
+            let details = bluetooth.details(for: r.meter)
+            device = HKDevice(name: details["name"], manufacturer: details["manufacturer"], model: details["model"], hardwareVersion: details["hardware"], firmwareVersion: details["firmware"], softwareVersion: details["software"], localIdentifier: r.meter, udiDeviceIdentifier: nil)
+        }
         let sample = HKQuantitySample(type: glucose, quantity: HKQuantity(unit: HKUnit(from: "mg/dL"), doubleValue: r.mgdL), start: r.date, end: r.date, device: device, metadata: metadata)
         try await health.save(sample)
     }

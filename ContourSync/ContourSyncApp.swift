@@ -9,8 +9,15 @@ import ContourCore
 private enum PresentedSheet: Identifiable {
     case annotation(AnnotationSelection)
     case clock(ClockDifferencePrompt)
+    case manualEntry
+    case settings
     var id: String {
-        switch self { case .annotation(let selection): return "annotation:" + selection.id; case .clock(let prompt): return "clock:" + prompt.id.uuidString }
+        switch self {
+        case .annotation(let selection): return "annotation:" + selection.id
+        case .clock(let prompt): return "clock:" + prompt.id.uuidString
+        case .manualEntry: return "manualEntry"
+        case .settings: return "settings"
+        }
     }
 }
 
@@ -25,35 +32,119 @@ struct ContentView: View {
     @State private var showHealthConfirmation = false
     @State private var showClockConfirmation = false
     @State private var showRestoreConfirmation = false
+    @State private var showingGraph = false
+    @State private var graphRange: GraphRange = .sevenDay
+    @State private var averagesRange: AveragesRange = .seven
     @AppStorage("meterTimezone") private var timezone = TimeZone.current.identifier
     @AppStorage("confirmedMeterClock") private var confirmedClock = false
 
+    private var deviceTitle: String {
+        if let model = bluetooth.deviceDetails["model"]?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !model.isEmpty {
+            return model
+        }
+        if let saved = bluetooth.savedMeterName?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !saved.isEmpty {
+            return saved
+        }
+        return "ContourSync"
+    }
+
     var body: some View {
+        let latestToday = GlucoseAnalytics.latestReadingToday(from: model.readings)
+        let listReadings = latestToday.map { latest in
+            model.readings.filter { $0.id != latest.id }
+        } ?? model.readings
+
         TabView(selection: $selectedTab) {
             NavigationStack {
-                ScrollView {
-                    LazyVStack(spacing: 14) {
+                VStack(spacing: 12) {
+                    LatestReadingCard(
+                        reading: latestToday,
+                        edit: { reading, kind in
+                            presentedSheet = .annotation(AnnotationSelection(reading: reading, kind: kind))
+                        },
+                        delete: { reading in deleting = reading }
+                    )
+
+                    if let error = model.error {
+                        Text(error).foregroundStyle(.red).font(.caption).textSelection(.enabled)
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label("\(model.readings.count) readings", systemImage: "drop.fill")
+                            Text("My Readings")
+                                .font(.headline)
                             Spacer()
-                            Text("Newest first").foregroundStyle(.secondary)
-                        }.font(.subheadline)
-                        if let error = model.error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
-                        if model.readings.isEmpty {
-                            ContentUnavailableView("No readings yet", systemImage: "drop", description: Text("Your meter readings appear here after import."))
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.2)) { showingGraph.toggle() }
+                            } label: {
+                                Label(
+                                    showingGraph ? "List" : "Graph",
+                                    systemImage: showingGraph ? "list.bullet" : "chart.xyaxis.line"
+                                )
+                                .font(.subheadline.weight(.medium))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Color(.tertiarySystemFill), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("toggleReadingsGraph")
                         }
-                        ForEach(model.readings) { reading in
-                            ReadingCard(reading: reading, edit: { kind in presentedSheet = .annotation(AnnotationSelection(reading: reading, kind: kind)) }, delete: { deleting = reading })
+
+                        if showingGraph {
+                            GlucoseGraphView(readings: model.readings, selectedRange: $graphRange)
+                        } else if listReadings.isEmpty {
+                            ContentUnavailableView(
+                                latestToday == nil ? "No readings yet" : "No earlier readings",
+                                systemImage: "drop",
+                                description: Text(
+                                    latestToday == nil
+                                        ? "Your meter readings appear here after import."
+                                        : "Your latest reading is shown above."
+                                )
+                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else {
+                            ScrollView {
+                                LazyVStack(spacing: 10) {
+                                    ForEach(listReadings) { reading in
+                                        ReadingCard(
+                                            reading: reading,
+                                            edit: { kind in presentedSheet = .annotation(AnnotationSelection(reading: reading, kind: kind)) },
+                                            delete: { deleting = reading }
+                                        )
+                                    }
+                                }
+                                .padding(.vertical, 2)
+                            }
                         }
-                    }.padding()
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, minHeight: 180, maxHeight: .infinity, alignment: .topLeading)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+
+                    MyAveragesCard(readings: model.readings, selectedRange: $averagesRange)
                 }
+                .padding(.horizontal)
+                .padding(.vertical, 10)
                 .background(Color(.systemGroupedBackground))
-                .navigationTitle("Readings")
-                .toolbar { ToolbarItem(placement: .topBarTrailing) {
-                    Button { selectedTab = 1 } label: {
-                        Image(systemName: bluetooth.importing ? "arrow.down.circle.fill" : "sensor.tag.radiowaves.forward")
-                    }.accessibilityLabel("Open meter connection")
-                } }
+                .navigationTitle(deviceTitle)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        HStack(spacing: 14) {
+                            Button { presentedSheet = .settings } label: {
+                                Image(systemName: "gearshape")
+                            }
+                            .accessibilityLabel("Settings")
+                            Button { presentedSheet = .manualEntry } label: {
+                                Image(systemName: "plus")
+                            }
+                            .accessibilityLabel("Add manual reading")
+                        }
+                    }
+                }
             }.tabItem { Label("Readings", systemImage: "drop") }.tag(0)
 
             NavigationStack {
@@ -152,6 +243,15 @@ struct ContentView: View {
             switch sheet {
             case .annotation(let selection): AnnotationEditor(model: model, reading: selection.reading, kind: selection.kind)
             case .clock(let prompt): ClockComparisonSheet(bluetooth: bluetooth, prompt: prompt)
+            case .manualEntry: ManualReadingSheet(model: model)
+            case .settings:
+                SettingsSheet(
+                    model: model,
+                    bluetooth: bluetooth,
+                    timezone: $timezone,
+                    openConnect: { selectedTab = 1 },
+                    openDiagnostic: { selectedTab = 2 }
+                )
             }
         }
         .onChange(of: bluetooth.clockDifference?.id) { _, id in
@@ -196,7 +296,7 @@ struct ContentView: View {
     }
 }
 
-private struct ReadingCard: View {
+struct ReadingCard: View {
     let reading: GlucoseReading
     let edit: (AnnotationKind) -> Void
     let delete: () -> Void
@@ -269,7 +369,15 @@ private struct ReadingCard: View {
                 Button(role: .destructive, action: delete) { Image(systemName: "trash").padding(8) }
                     .accessibilityLabel("Delete reading from \(reading.date.formatted())")
             }
-        }.padding(18).background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+        }.padding(16)
+            .background(
+                GlucoseTheme.cardBackground(for: GlucoseRanges.zone(for: reading.mgdL)),
+                in: RoundedRectangle(cornerRadius: 16)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(GlucoseTheme.cardBorder(for: GlucoseRanges.zone(for: reading.mgdL)), lineWidth: 1)
+            )
     }
 }
 

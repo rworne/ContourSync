@@ -41,4 +41,5 @@ targets:
         com.apple.developer.healthkit: true
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO

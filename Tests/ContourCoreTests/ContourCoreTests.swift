@@ -297,6 +297,62 @@ final class ContourCoreTests: XCTestCase {
         XCTAssertFalse(try reopened.insert(r))
         XCTAssertTrue(try XCTUnwrap(reopened.readings().first).synced)
     }
+    func testGlucoseZonesAndGraphBandsBoundaries() {
+        XCTAssertEqual(GlucoseRanges.zone(for: 69.9), .hypoglycemic)
+        XCTAssertEqual(GlucoseRanges.zone(for: 70), .normal)
+        XCTAssertEqual(GlucoseRanges.zone(for: 139.9), .normal)
+        XCTAssertEqual(GlucoseRanges.zone(for: 140), .elevated)
+
+        XCTAssertEqual(GlucoseRanges.graphBand(for: 69.9), .hypoglycemic)
+        XCTAssertEqual(GlucoseRanges.graphBand(for: 70), .normal)
+        XCTAssertEqual(GlucoseRanges.graphBand(for: 99.9), .normal)
+        XCTAssertEqual(GlucoseRanges.graphBand(for: 100), .highNormal)
+        XCTAssertEqual(GlucoseRanges.graphBand(for: 139.9), .highNormal)
+        XCTAssertEqual(GlucoseRanges.graphBand(for: 140), .hyperglycemic)
+    }
+    func testLatestReadingTodayAndRangeFiltering() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-22T18:00:00Z"))
+        let morning = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-22T08:00:00Z"))
+        let afternoon = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-22T14:00:00Z"))
+        let yesterday = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-21T22:00:00Z"))
+        let tenDaysAgo = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-12T10:00:00Z"))
+
+        let rMorning = GlucoseReading(meter: "m", sequence: 1, date: morning, mgdL: 65, timezone: zone.identifier)
+        let rAfternoon = GlucoseReading(meter: "m", sequence: 2, date: afternoon, mgdL: 115, timezone: zone.identifier)
+        let rYesterday = GlucoseReading(meter: "m", sequence: 3, date: yesterday, mgdL: 160, timezone: zone.identifier)
+        let rOld = GlucoseReading(meter: "m", sequence: 4, date: tenDaysAgo, mgdL: 90, timezone: zone.identifier)
+        let all = [rMorning, rAfternoon, rYesterday, rOld]
+
+        XCTAssertEqual(GlucoseAnalytics.latestReadingToday(from: all, now: now, calendar: calendar)?.id, rAfternoon.id)
+        XCTAssertNil(GlucoseAnalytics.latestReadingToday(from: [rYesterday, rOld], now: now, calendar: calendar))
+
+        let daily = GlucoseAnalytics.filter(all, range: .daily, now: now, calendar: calendar)
+        XCTAssertEqual(daily.map(\.id), [rMorning.id, rAfternoon.id])
+
+        let sevenDay = GlucoseAnalytics.filter(all, range: .sevenDay, now: now, calendar: calendar)
+        XCTAssertEqual(sevenDay.map(\.id), [rYesterday.id, rMorning.id, rAfternoon.id])
+
+        let allSorted = GlucoseAnalytics.filter(all, range: GraphRange.all, now: now, calendar: calendar)
+        XCTAssertEqual(allSorted.map(\.id), [rOld.id, rYesterday.id, rMorning.id, rAfternoon.id])
+
+        let summary = GlucoseAnalytics.summarize(GlucoseAnalytics.filter(all, range: AveragesRange.seven, now: now, calendar: calendar))
+        XCTAssertEqual(summary.hypoglycemicCount, 1)
+        XCTAssertEqual(summary.normalCount, 1)
+        XCTAssertEqual(summary.elevatedCount, 1)
+        XCTAssertEqual(summary.totalCount, 3)
+        XCTAssertEqual(try XCTUnwrap(summary.averageMgdL), (65 + 115 + 160) / 3.0, accuracy: 0.0001)
+
+        let empty = GlucoseAnalytics.summarize([])
+        XCTAssertEqual(empty.totalCount, 0)
+        XCTAssertNil(empty.averageMgdL)
+
+        let widths = GlucoseAnalytics.segmentWidths(counts: [0, 3, 1], totalWidth: 200, minWidth: 30)
+        XCTAssertEqual(widths.reduce(0, +), 200, accuracy: 0.0001)
+        XCTAssertEqual(widths[0], 30, accuracy: 0.0001)
+        XCTAssertGreaterThan(widths[1], widths[2])
+    }
 }
 
 @MainActor private final class TestHealthGateway: GlucoseHealthGateway {

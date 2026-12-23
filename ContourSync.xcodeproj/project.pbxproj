@@ -7,26 +7,36 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A2E71114A1B0EBFFF7241CB /* ReadingsDashboardComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56AFDCDB180F7A7989F6E6E8 /* ReadingsDashboardComponents.swift */; };
 		1AB2CA590A775E26EA9F0310 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 742C35CE458671D51B2086E7 /* AppModel.swift */; };
+		534948FC1621845F98E2F53F /* ManualReadingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40F4961D8B3748FA863732C5 /* ManualReadingSheet.swift */; };
 		5597A0F83DB47C7CA63242FC /* ContourSyncApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4CD3A7ED6A91E956104B25A /* ContourSyncApp.swift */; };
+		67398772B5D14644D0FD7BA2 /* GlucoseTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0677E0F2DD88B49D27A34812 /* GlucoseTheme.swift */; };
 		8E4C7591273EBCDF271EA271 /* MeterConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D47D288F12A02628B35AEF /* MeterConnection.swift */; };
 		C2DD96CF9B50896145C23422 /* FoodPhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51FA702EB2796D1AC90BF771 /* FoodPhotoStore.swift */; };
 		D31C92C1AD3A7D08616393C0 /* AnnotationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF5DEA6559C1954EC790347 /* AnnotationEditor.swift */; };
+		DDFBD4E2138513EDCB7BB6C3 /* SettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06897D3022F54C549615FDE2 /* SettingsSheet.swift */; };
+		E21A1DFEADDB89C0937BF524 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C271E71844AF2073DDFEF349 /* Assets.xcassets */; };
 		F315DA49951D53371F511161 /* ClockComparisonSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A9B4D8CCAA86C6CA1F993B /* ClockComparisonSheet.swift */; };
 		F67A939784FF102E644273CC /* LocationCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAEDA645CE1C36F93A3F95C /* LocationCapture.swift */; };
 		FF3652B15D42776083F6CDA9 /* ContourCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6B7F8053FE483F8525E5A4A3 /* ContourCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0677E0F2DD88B49D27A34812 /* GlucoseTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseTheme.swift; sourceTree = "<group>"; };
+		06897D3022F54C549615FDE2 /* SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheet.swift; sourceTree = "<group>"; };
+		40F4961D8B3748FA863732C5 /* ManualReadingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualReadingSheet.swift; sourceTree = "<group>"; };
 		4AF071B23B4971773A81455B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		51FA702EB2796D1AC90BF771 /* FoodPhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodPhotoStore.swift; sourceTree = "<group>"; };
+		56AFDCDB180F7A7989F6E6E8 /* ReadingsDashboardComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingsDashboardComponents.swift; sourceTree = "<group>"; };
 		5A9F976EC3A9F57037B85DE3 /* ContourSync.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ContourSync.entitlements; sourceTree = "<group>"; };
 		623A15108CA947B73A4ECD67 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
-		6A173704F61FEF217AF3BAFB /* ContourSync.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ContourSync.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6A173704F61FEF217AF3BAFB /* ContourSync.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ContourSync.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6CB9844FA94E04B3117AC7F3 /* ContourSync */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ContourSync; path = .; sourceTree = SOURCE_ROOT; };
 		742C35CE458671D51B2086E7 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		A4CD3A7ED6A91E956104B25A /* ContourSyncApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContourSyncApp.swift; sourceTree = "<group>"; };
 		BAF5DEA6559C1954EC790347 /* AnnotationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationEditor.swift; sourceTree = "<group>"; };
+		C271E71844AF2073DDFEF349 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CFAEDA645CE1C36F93A3F95C /* LocationCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationCapture.swift; sourceTree = "<group>"; };
 		D4D47D288F12A02628B35AEF /* MeterConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterConnection.swift; sourceTree = "<group>"; };
 		E3A9B4D8CCAA86C6CA1F993B /* ClockComparisonSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockComparisonSheet.swift; sourceTree = "<group>"; };
@@ -66,13 +76,18 @@
 			children = (
 				BAF5DEA6559C1954EC790347 /* AnnotationEditor.swift */,
 				742C35CE458671D51B2086E7 /* AppModel.swift */,
+				C271E71844AF2073DDFEF349 /* Assets.xcassets */,
 				E3A9B4D8CCAA86C6CA1F993B /* ClockComparisonSheet.swift */,
 				5A9F976EC3A9F57037B85DE3 /* ContourSync.entitlements */,
 				A4CD3A7ED6A91E956104B25A /* ContourSyncApp.swift */,
 				51FA702EB2796D1AC90BF771 /* FoodPhotoStore.swift */,
+				0677E0F2DD88B49D27A34812 /* GlucoseTheme.swift */,
 				4AF071B23B4971773A81455B /* Info.plist */,
 				CFAEDA645CE1C36F93A3F95C /* LocationCapture.swift */,
+				40F4961D8B3748FA863732C5 /* ManualReadingSheet.swift */,
 				D4D47D288F12A02628B35AEF /* MeterConnection.swift */,
+				56AFDCDB180F7A7989F6E6E8 /* ReadingsDashboardComponents.swift */,
+				06897D3022F54C549615FDE2 /* SettingsSheet.swift */,
 			);
 			path = ContourSync;
 			sourceTree = "<group>";
@@ -103,6 +118,7 @@
 			buildConfigurationList = 7420BC83BBE081D74A926748 /* Build configuration list for PBXNativeTarget "ContourSync" */;
 			buildPhases = (
 				5CCE104499F4B34DDB158D43 /* Sources */,
+				85626414BDC1230D57E840F6 /* Resources */,
 				3B1BE63141D74E1085C0C54A /* Frameworks */,
 			);
 			buildRules = (
@@ -153,6 +169,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		85626414BDC1230D57E840F6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E21A1DFEADDB89C0937BF524 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		5CCE104499F4B34DDB158D43 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -163,8 +190,12 @@
 				F315DA49951D53371F511161 /* ClockComparisonSheet.swift in Sources */,
 				5597A0F83DB47C7CA63242FC /* ContourSyncApp.swift in Sources */,
 				C2DD96CF9B50896145C23422 /* FoodPhotoStore.swift in Sources */,
+				67398772B5D14644D0FD7BA2 /* GlucoseTheme.swift in Sources */,
 				F67A939784FF102E644273CC /* LocationCapture.swift in Sources */,
+				534948FC1621845F98E2F53F /* ManualReadingSheet.swift in Sources */,
 				8E4C7591273EBCDF271EA271 /* MeterConnection.swift in Sources */,
+				0A2E71114A1B0EBFFF7241CB /* ReadingsDashboardComponents.swift in Sources */,
+				DDFBD4E2138513EDCB7BB6C3 /* SettingsSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -243,6 +274,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ContourSync/ContourSync.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = P2C29US5L6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ContourSync/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -319,6 +351,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ContourSync/ContourSync.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = P2C29US5L6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ContourSync/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
