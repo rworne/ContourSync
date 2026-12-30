@@ -353,6 +353,84 @@ final class ContourCoreTests: XCTestCase {
         XCTAssertEqual(widths[0], 30, accuracy: 0.0001)
         XCTAssertGreaterThan(widths[1], widths[2])
     }
+    func testPnPIDFormatting() {
+        XCTAssertEqual(
+            PnPID.format(Data([0x01, 0x34, 0x12, 0x78, 0x56, 0x02, 0x01])),
+            "Bluetooth SIG · VID 0x1234 · PID 0x5678 · v0102"
+        )
+        XCTAssertEqual(
+            PnPID.format(Data([0x02, 0xEF, 0xBE, 0x01, 0x00, 0x10, 0x00])),
+            "USB-IF · VID 0xBEEF · PID 0x0001 · v0010"
+        )
+        XCTAssertNil(PnPID.format(Data([0x01, 0x02, 0x03])))
+    }
+    func testGlucoseContextParserDecodesMealAndFastingAndValidatesLength() throws {
+        // Meal-only flag (0x02), seq 42 (0x2A, 0x00), preprandial (1)
+        let pre = try GlucoseContextParser.parse(Data([0x02, 0x2A, 0x00, 0x01]))
+        XCTAssertEqual(pre.sequence, 42)
+        XCTAssertEqual(pre.meal, .beforeMeal)
+        XCTAssertEqual(pre.fasting, .unspecified)
+
+        // Postprandial (2) + carb (0x01) + tester/health (0x04)
+        let post = try GlucoseContextParser.parse(Data([0x07, 0x05, 0x01, 0x01, 0x00, 0x00, 0x02, 0x10]))
+        XCTAssertEqual(post.sequence, 261)
+        XCTAssertEqual(post.meal, .afterMeal)
+        XCTAssertEqual(post.fasting, .unspecified)
+
+        // Fasting (3)
+        let fasting = try GlucoseContextParser.parse(Data([0x02, 0x07, 0x00, 0x03]))
+        XCTAssertEqual(fasting.meal, .unspecified)
+        XCTAssertEqual(fasting.fasting, .fasting)
+
+        // Invalid truncated/trailing payloads
+        XCTAssertThrowsError(try GlucoseContextParser.parse(Data([0x02, 0x01])))
+        XCTAssertThrowsError(try GlucoseContextParser.parse(Data([0x02, 0x01, 0x00])))
+        XCTAssertThrowsError(try GlucoseContextParser.parse(Data([0x02, 0x01, 0x00, 0x01, 0xFF])))
+    }
+    func testRecordAccessRequestsEncodeIncrementalSequence() {
+        XCTAssertEqual(Array(RecordAccessRequest.countAll()), [0x04, 0x01])
+        XCTAssertEqual(Array(RecordAccessRequest.reportAll()), [0x01, 0x01])
+        XCTAssertEqual(Array(RecordAccessRequest.reportFromSequence(0x012A)), [0x01, 0x03, 0x01, 0x2A, 0x01])
+    }
+    func testControlSolutionStorageKeepsLatestTenAndTracksHighestSequence() throws {
+        var csPacket = packet
+        csPacket[12] = 0x41 // control solution location
+        let outcome = try GlucoseParser.parseOutcome(Data(csPacket), meter: "m", timezone: zone)
+        guard case .controlSolution(let sample) = outcome else {
+            return XCTFail("Expected control solution outcome")
+        }
+        XCTAssertEqual(sample.mgdL, 120, accuracy: 0.0001)
+        // Legacy parse() still excludes control solution readings.
+        XCTAssertThrowsError(try GlucoseParser.parse(Data(csPacket), meter: "m", timezone: zone))
+
+        let store = try ReadingStore(path: ":memory:")
+        let base = Date(timeIntervalSince1970: 1_700_000_000)
+        for seq in 1...12 {
+            let cs = ControlSolutionReading(meter: "m", sequence: seq, date: base.addingTimeInterval(Double(seq) * 60), mgdL: 100 + Double(seq), timezone: zone.identifier)
+            XCTAssertTrue(try store.insertControlSolution(cs))
+        }
+        let stored = try store.controlSolutions()
+        XCTAssertEqual(stored.count, 10)
+        XCTAssertEqual(stored.first?.sequence, 12)
+        XCTAssertEqual(stored.last?.sequence, 3)
+        XCTAssertTrue(try store.readings().isEmpty)
+        XCTAssertEqual(try store.highestSequence(for: "m"), 12)
+        XCTAssertNil(try store.highestSequence(for: "other"))
+    }
+    func testApplyMealContextPreservesUserAnnotations() throws {
+        let store = try ReadingStore(path: ":memory:")
+        let r = try GlucoseParser.parse(Data(packet), meter: "m", timezone: zone)
+        try store.insert(r)
+        XCTAssertTrue(try store.applyMealContextIfUnspecified(r.id, meal: .afterMeal, fasting: .unspecified))
+        XCTAssertEqual(try store.readings().first?.annotations.meal, .afterMeal)
+        // Does not overwrite already-specified meal timing, while filling unspecified fasting.
+        XCTAssertTrue(try store.applyMealContextIfUnspecified(r.id, meal: .beforeMeal, fasting: .fasting))
+        let updated = try XCTUnwrap(store.readings().first)
+        XCTAssertEqual(updated.annotations.meal, .afterMeal)
+        XCTAssertEqual(updated.annotations.fasting, .fasting)
+        // No-op when nothing changes.
+        XCTAssertFalse(try store.applyMealContextIfUnspecified(r.id, meal: .beforeMeal, fasting: .notFasting))
+    }
 }
 
 @MainActor private final class TestHealthGateway: GlucoseHealthGateway {

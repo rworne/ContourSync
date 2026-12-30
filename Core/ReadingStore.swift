@@ -18,6 +18,7 @@ public final class ReadingStore {
             if !names.contains("version") { try execute("ALTER TABLE readings ADD COLUMN version INTEGER NOT NULL DEFAULT 1") }
             if !names.contains("health_existing") { try execute("ALTER TABLE readings ADD COLUMN health_existing INTEGER NOT NULL DEFAULT 0") }
             if !names.contains("deleted") { try execute("ALTER TABLE readings ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0") }
+            try execute("CREATE TABLE IF NOT EXISTS control_solutions (id TEXT PRIMARY KEY, meter TEXT NOT NULL, sequence INTEGER NOT NULL, timestamp REAL NOT NULL, mgdl REAL NOT NULL, timezone TEXT NOT NULL)")
         } catch { sqlite3_close(db); db = nil; throw error }
     }
     deinit { sqlite3_close(db) }
@@ -89,4 +90,81 @@ public final class ReadingStore {
         } catch { try? execute("ROLLBACK"); throw error }
     }
     public func restoreDeleted() throws { try execute("UPDATE readings SET deleted=0 WHERE deleted=1") }
+
+    public func highestSequence(for meter: String) throws -> Int? {
+        let s = try prepare("SELECT MAX(seq) FROM (SELECT sequence AS seq FROM readings WHERE meter=? UNION ALL SELECT sequence AS seq FROM control_solutions WHERE meter=?)")
+        defer { sqlite3_finalize(s) }
+        try bind(meter, to: s, at: 1)
+        try bind(meter, to: s, at: 2)
+        let status = sqlite3_step(s)
+        guard status == SQLITE_ROW else { try check(status); return nil }
+        guard sqlite3_column_type(s, 0) != SQLITE_NULL else { return nil }
+        return Int(sqlite3_column_int(s, 0))
+    }
+
+    /// Applies meter-reported meal/fasting context only to fields the user has not already set.
+    @discardableResult public func applyMealContextIfUnspecified(_ id: String, meal: MealTiming, fasting: FastingStatus) throws -> Bool {
+        guard meal != .unspecified || fasting != .unspecified else { return false }
+        let s = try prepare("SELECT annotations FROM readings WHERE id=? AND deleted=0")
+        defer { sqlite3_finalize(s) }
+        try bind(id, to: s, at: 1)
+        let status = sqlite3_step(s)
+        guard status == SQLITE_ROW else {
+            if status != SQLITE_DONE { try check(status) }
+            return false
+        }
+        let json = String(cString: sqlite3_column_text(s, 0))
+        var annotations = json == "{}" ? ReadingAnnotations() : try JSONDecoder().decode(ReadingAnnotations.self, from: Data(json.utf8))
+        var changed = false
+        if annotations.meal == .unspecified && meal != .unspecified {
+            annotations.meal = meal
+            changed = true
+        }
+        if annotations.fasting == .unspecified && fasting != .unspecified {
+            annotations.fasting = fasting
+            changed = true
+        }
+        guard changed else { return false }
+        try updateAnnotations(id, annotations: annotations)
+        return true
+    }
+
+    /// Stores a control solution test separately from blood glucose and keeps only the latest 10.
+    @discardableResult public func insertControlSolution(_ r: ControlSolutionReading, keepLatest limit: Int = 10) throws -> Bool {
+        let s = try prepare("INSERT OR IGNORE INTO control_solutions (id, meter, sequence, timestamp, mgdl, timezone) VALUES (?, ?, ?, ?, ?, ?)")
+        defer { sqlite3_finalize(s) }
+        try bind(r.id, to: s, at: 1)
+        try bind(r.meter, to: s, at: 2)
+        try check(sqlite3_bind_int(s, 3, Int32(r.sequence)))
+        try check(sqlite3_bind_double(s, 4, r.date.timeIntervalSince1970))
+        try check(sqlite3_bind_double(s, 5, r.mgdL))
+        try bind(r.timezone, to: s, at: 6)
+        try check(sqlite3_step(s))
+        let inserted = sqlite3_changes(db) > 0
+        let prune = try prepare("DELETE FROM control_solutions WHERE id NOT IN (SELECT id FROM control_solutions ORDER BY timestamp DESC, sequence DESC LIMIT ?)")
+        defer { sqlite3_finalize(prune) }
+        try check(sqlite3_bind_int(prune, 1, Int32(max(1, limit))))
+        try check(sqlite3_step(prune))
+        return inserted
+    }
+
+    public func controlSolutions(limit: Int = 10) throws -> [ControlSolutionReading] {
+        let s = try prepare("SELECT meter, sequence, timestamp, mgdl, timezone FROM control_solutions ORDER BY timestamp DESC, sequence DESC LIMIT ?")
+        defer { sqlite3_finalize(s) }
+        try check(sqlite3_bind_int(s, 1, Int32(max(1, limit))))
+        var result: [ControlSolutionReading] = []
+        while true {
+            let status = sqlite3_step(s)
+            if status == SQLITE_DONE { break }
+            guard status == SQLITE_ROW else { try check(status); break }
+            result.append(ControlSolutionReading(
+                meter: String(cString: sqlite3_column_text(s, 0)),
+                sequence: Int(sqlite3_column_int(s, 1)),
+                date: Date(timeIntervalSince1970: sqlite3_column_double(s, 2)),
+                mgdL: sqlite3_column_double(s, 3),
+                timezone: String(cString: sqlite3_column_text(s, 4))
+            ))
+        }
+        return result
+    }
 }

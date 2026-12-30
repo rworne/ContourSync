@@ -168,9 +168,11 @@ struct ContentView: View {
                         deviceField("Name", key: "name")
                         deviceField("Manufacturer", key: "manufacturer")
                         deviceField("Model", key: "model")
+                        deviceField("Serial number", key: "serialNumber")
                         deviceField("Hardware version", key: "hardware")
                         deviceField("Firmware version", key: "firmware")
                         deviceField("Software version", key: "software")
+                        deviceField("PnP ID", key: "pnpID")
                         Text("Known Contour hardware identifiers are mapped to their product name and model. Other values come from the meter. “Not exposed” means no value is available. The advertised Bluetooth name is shown above.").font(.caption).foregroundStyle(.secondary)
                     }
                     Section("Meter date and time") {
@@ -206,6 +208,30 @@ struct ContentView: View {
                             .disabled(!bluetooth.importReady || bluetooth.importing || bluetooth.settingClock || bluetooth.checkingClock || bluetooth.clockDifference != nil || !confirmedClock || model.error != nil)
                         Text("Automatic imports use this time zone. Already imported and locally deleted records are skipped. Health sync is controlled separately below.").font(.caption).foregroundStyle(.secondary)
                         Button("Restore deleted readings") { showRestoreConfirmation = true }
+                    }
+                    Section("Control solution tests") {
+                        if model.controlSolutions.isEmpty {
+                            Text("No control solution tests recorded yet").foregroundStyle(.secondary)
+                        } else {
+                            ForEach(model.controlSolutions) { test in
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("\(test.mgdL.formatted(.number.precision(.fractionLength(0...1)))) mg/dL")
+                                            .font(.subheadline.weight(.semibold))
+                                            .monospacedDigit()
+                                        Text(test.date.formatted(date: .abbreviated, time: .shortened))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Text("Seq \(test.sequence)")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        Text("Keeps the latest 10 control solution tests separately. They are excluded from Readings, averages, graphs, and Apple Health.")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                     Section("Apple Health") {
                         Toggle("Automatically save to Apple Health", isOn: Binding(get: { model.healthEnabled }, set: { enabled in Task { await model.setHealthEnabled(enabled) } })).disabled(model.authorizingHealth)

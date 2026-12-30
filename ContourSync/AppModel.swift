@@ -6,6 +6,7 @@ import ContourCore
 @MainActor final class AppModel: ObservableObject {
     let bluetooth = MeterConnection()
     @Published var readings: [GlucoseReading] = []
+    @Published var controlSolutions: [ControlSolutionReading] = []
     @Published var error: String?
     @Published var healthStatus = "Health sync is off"
     @Published var syncing = false
@@ -29,8 +30,26 @@ import ContourCore
             guard let self, let store = self.store else { throw MeasurementError.invalid("Local storage unavailable") }
             try store.insert(reading); try self.refresh(); self.scheduleHealthSync()
         }
+        bluetooth.onControlSolution = { [weak self] test in
+            guard let self, let store = self.store else { throw MeasurementError.invalid("Local storage unavailable") }
+            try store.insertControlSolution(test)
+            try self.refresh()
+        }
+        bluetooth.onGlucoseContext = { [weak self] readingID, context in
+            guard let self, let store = self.store else { return }
+            if try store.applyMealContextIfUnspecified(readingID, meal: context.meal, fasting: context.fasting) {
+                try self.refresh()
+                self.scheduleHealthSync()
+            }
+        }
+        bluetooth.highestKnownSequence = { [weak self] meterID in
+            try? self?.store?.highestSequence(for: meterID)
+        }
     }
-    private func refresh() throws { readings = try store?.readings() ?? [] }
+    private func refresh() throws {
+        readings = try store?.readings() ?? []
+        controlSolutions = try store?.controlSolutions(limit: 10) ?? []
+    }
     @Published private(set) var healthEnabled = UserDefaults.standard.object(forKey: "automaticHealthSyncEnabled") as? Bool ?? true
     @Published private(set) var authorizingHealth = false
     private var healthReady = false

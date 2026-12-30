@@ -56,7 +56,16 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
     @Published var deviceDetails: [String: String] = [:]
     private var rawDeviceDetails: [String: String] = [:]
     private let informationID = CBUUID(string: "180A")
-    private let detailFields = ["2A00": "name", "2A29": "manufacturer", "2A24": "model", "2A27": "hardware", "2A26": "firmware", "2A28": "software"]
+    private let detailFields = [
+        "2A00": "name",
+        "2A29": "manufacturer",
+        "2A24": "model",
+        "2A25": "serialNumber",
+        "2A27": "hardware",
+        "2A26": "firmware",
+        "2A28": "software",
+        "2A50": "pnpID"
+    ]
     func details(for meterID: String) -> [String: String] {
         let raw = UserDefaults.standard.dictionary(forKey: "meterDetails.\(meterID)") as? [String: String] ?? [:]
         let advertised = UserDefaults.standard.string(forKey: "meterAdvertisedName.\(meterID)")
@@ -146,6 +155,9 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
         connect(NearbyMeter(peripheral: peripheral, name: savedMeterName ?? peripheral.name ?? "Saved meter", rssi: 0, services: "1808"))
     }
     var onReading: ((GlucoseReading) throws -> Void)?
+    var onControlSolution: ((ControlSolutionReading) throws -> Void)?
+    var onGlucoseContext: ((String, GlucoseContext) throws -> Void)?
+    var highestKnownSequence: ((String) -> Int?)?
     var timezone = TimeZone.current
     private var central: CBCentralManager!
     private var meter: CBPeripheral?
@@ -153,6 +165,9 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
     private var control: CBCharacteristic?
     private var context: CBCharacteristic?
     private var activeOpcode: UInt8?
+    private var usedIncrementalImport = false
+    private var sessionReadingIDsBySequence: [Int: String] = [:]
+    private var pendingContextsBySequence: [Int: GlucoseContext] = [:]
     private var requestedInitialCount = false
     private var receivedCount = 0
     private var savedCount = 0
@@ -251,6 +266,9 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
         canSetClock = false; settingClock = false; clockAwaitingVerification = false
         central?.stopScan(); scanning = false
         context = nil; activeOpcode = nil; requestedInitialCount = false
+        usedIncrementalImport = false
+        sessionReadingIDsBySequence.removeAll()
+        pendingContextsBySequence.removeAll()
         measurement = nil; control = nil; importReady = false; importing = false; busy = false
         meter = nil; connectedName = nil; pendingCharacteristics = 0
     }
@@ -393,17 +411,20 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
         activeClockWrite = nil; clockWriteSent = false; clockStatus = message
         note(message); continueInitialConnection()
     }
-    func checkRecordCount() { startProcedure(opcode: 4) }
-    func importRecords() { startProcedure(opcode: 1) }
-    private func startProcedure(opcode: UInt8) {
+    func checkRecordCount() { startProcedure(opcode: 4, request: RecordAccessRequest.countAll(), incremental: false) }
+    func importRecords() { startProcedure(opcode: 1, request: RecordAccessRequest.reportAll(), incremental: false) }
+    func importRecords(fromSequence minSequence: UInt16) {
+        startProcedure(opcode: 1, request: RecordAccessRequest.reportFromSequence(minSequence), incremental: true)
+    }
+    private func startProcedure(opcode: UInt8, request: Data, incremental: Bool) {
         guard importReady, initialClockCheckFinished, clockDifference == nil, !settingClock, activeOpcode == nil, let meter, let control else { return }
-        activeOpcode = opcode; importing = true
+        activeOpcode = opcode; importing = true; usedIncrementalImport = incremental
         receivedCount = 0; savedCount = 0; rejectedCount = 0
-        status = opcode == 4 ? "Checking meter record count" : "Importing stored readings"
+        status = opcode == 4 ? "Checking meter record count" : (incremental ? "Checking for new readings" : "Importing stored readings")
         note(status)
-        // Standard report-all / count-all requests. Never delete records or modify meter settings.
-        note("RACP TX: \(String(format: "%02X", opcode)) 01")
-        meter.writeValue(Data([opcode, 0x01]), for: control, type: .withResponse)
+        // Standard report-all / report-from-sequence / count-all requests. Never delete records or modify meter settings.
+        note("RACP TX: " + request.map { String(format: "%02X", $0) }.joined(separator: " "))
+        meter.writeValue(request, for: control, type: .withResponse)
         importTimeout = Timer.scheduledTimer(withTimeInterval: 60, repeats: false) { [weak self] _ in
             self?.recoverConnection("Meter request timed out; saved readings retained")
         }
@@ -440,7 +461,13 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
         }
         guard let data = characteristic.value else { return }
         if let field = detailFields[characteristic.uuid.uuidString], characteristic.service?.uuid == informationID || characteristic.service?.uuid == CBUUID(string: "1800") {
-            if let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .controlCharacters), !text.isEmpty {
+            let decoded: String?
+            if characteristic.uuid.uuidString == "2A50" {
+                decoded = PnPID.format(data)
+            } else {
+                decoded = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .controlCharacters)
+            }
+            if let text = decoded, !text.isEmpty {
                 rawDeviceDetails[field] = text
                 deviceDetails = ContourMeterIdentity.normalized(rawDeviceDetails, advertisedName: connectedName ?? peripheral.name)
                 UserDefaults.standard.set(rawDeviceDetails, forKey: "meterDetails.\(peripheral.identifier.uuidString)")
@@ -478,10 +505,37 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
         if characteristic.uuid == measurementID, characteristic.service?.uuid == glucoseService, activeOpcode == 1 || (automaticEnabled && activeOpcode == nil && initialClockCheckFinished && clockDifference == nil) {
             receivedCount += 1
             do {
-                let reading = try GlucoseParser.parse(data, meter: peripheral.identifier.uuidString, timezone: timezone)
-                guard let onReading else { throw MeasurementError.invalid("Local storage handler unavailable") }
-                try onReading(reading); savedCount += 1; note("Stored sequence \(reading.sequence)")
+                let outcome = try GlucoseParser.parseOutcome(data, meter: peripheral.identifier.uuidString, timezone: timezone)
+                switch outcome {
+                case .bloodGlucose(let reading):
+                    guard let onReading else { throw MeasurementError.invalid("Local storage handler unavailable") }
+                    try onReading(reading)
+                    sessionReadingIDsBySequence[reading.sequence] = reading.id
+                    savedCount += 1
+                    note("Stored sequence \(reading.sequence)")
+                    if let pending = pendingContextsBySequence.removeValue(forKey: reading.sequence) {
+                        try onGlucoseContext?(reading.id, pending)
+                    }
+                case .controlSolution(let test):
+                    guard let onControlSolution else { throw MeasurementError.invalid("Control solution handler unavailable") }
+                    try onControlSolution(test)
+                    savedCount += 1
+                    note("Stored control solution sequence \(test.sequence)")
+                }
             } catch { rejectedCount += 1; note("Reading rejected: \(error.localizedDescription)") }
+        } else if characteristic.uuid == contextID, characteristic.service?.uuid == glucoseService {
+            do {
+                let parsed = try GlucoseContextParser.parse(data)
+                if let readingID = sessionReadingIDsBySequence[parsed.sequence] {
+                    try onGlucoseContext?(readingID, parsed)
+                } else {
+                    if pendingContextsBySequence.count > 100 { pendingContextsBySequence.removeAll() }
+                    pendingContextsBySequence[parsed.sequence] = parsed
+                }
+                note("Context received for sequence \(parsed.sequence)")
+            } catch {
+                note("Context ignored: \(error.localizedDescription)")
+            }
         } else if characteristic.uuid == controlID, characteristic.service?.uuid == glucoseService {
             note("RACP RX: " + data.map { String(format: "%02X", $0) }.joined(separator: " "))
             guard let opcode = activeOpcode else {
@@ -490,17 +544,34 @@ final class MeterConnection: NSObject, ObservableObject, CBCentralManagerDelegat
             }
             do {
                 let response = try RecordAccessResponse.parse(data, requestOpcode: opcode)
-                activeOpcode = nil; importing = false; importTimeout?.invalidate()
+                let wasIncremental = usedIncrementalImport
+                activeOpcode = nil; importing = false; usedIncrementalImport = false; importTimeout?.invalidate()
                 switch response {
                 case .count(let count):
                     status = "Meter reports \(count) stored records"
                     note(status)
-                    if automaticEnabled && count > 0 { importRecords(); return }
+                    if automaticEnabled && count > 0 {
+                        if let highest = highestKnownSequence?(peripheral.identifier.uuidString), highest >= 0, highest < 65535 {
+                            importRecords(fromSequence: UInt16(highest + 1))
+                        } else {
+                            importRecords()
+                        }
+                        return
+                    }
                 case .result(let code):
                     if opcode == 1 {
+                        if wasIncremental && [3, 4, 5].contains(code) {
+                            note("Incremental RACP unsupported (code \(code)); falling back to full import")
+                            importRecords()
+                            return
+                        }
                         let summary = "\(receivedCount) received · \(savedCount) stored or already present · \(rejectedCount) rejected"
                         note(summary)
-                        status = code == 1 ? "Import finished · \(summary)" : code == 6 ? "Meter returned no matching records · \(receivedCount) received" : "Import failed · RACP code \(code)"
+                        if wasIncremental && code == 6 && receivedCount == 0 {
+                            status = "No new readings since last import"
+                        } else {
+                            status = code == 1 ? "Import finished · \(summary)" : code == 6 ? "Meter returned no matching records · \(receivedCount) received" : "Import failed · RACP code \(code)"
+                        }
                     } else {
                         status = "Record count request returned RACP code \(code)"
                     }
