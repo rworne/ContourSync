@@ -2,6 +2,12 @@
 
 SwiftUI iPhone app for a US CONTOUR NEXT GEN meter, Core Bluetooth glucose imports, SQLite storage, and opt-in Apple Health writes. iOS 17+, Xcode 15+. No third-party runtime dependencies.
 
+## Screenshots
+
+| Readings | Graph | Settings |
+| :---: | :---: | :---: |
+| <img src="images/main_screen.PNG" alt="Readings screen showing Latest Reading, color-coded reading cards, and My Averages" width="240" /> | <img src="images/charting.PNG" alt="14-day glucose graph with pastel range bands and legend" width="240" /> | <img src="images/settings.PNG" alt="Settings sheet for meter connection, clock prompts, time zone, and Apple Health" width="240" /> |
+
 ## Current app
 
 - **Readings** opens first. Each reading has a card, newest first, with an Edit button and a bottom-right trash button. The six annotation icons appear only after tapping Edit, in camera/notes/activity/meal/medication/location order.

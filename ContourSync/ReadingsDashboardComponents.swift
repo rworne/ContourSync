@@ -49,18 +49,29 @@ struct GlucoseGraphView: View {
         return min(40, max(0, (lowest - 10).rounded(.down)))
     }
 
+    private var xDomain: ClosedRange<Date> {
+        guard let first = filtered.first?.date, let last = filtered.last?.date else {
+            let now = Date()
+            return now.addingTimeInterval(-3600)...now.addingTimeInterval(3600)
+        }
+        let span = last.timeIntervalSince(first)
+        // Add horizontal breathing room so edge points and x-axis labels never clip.
+        let pad = span > 0 ? max(span * 0.06, 600) : 3600
+        return first.addingTimeInterval(-pad)...last.addingTimeInterval(pad)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     ForEach(GraphRange.allCases) { range in
                         let selected = selectedRange == range
                         Button {
                             selectedRange = range
                         } label: {
                             Text(range.rawValue)
-                                .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 10)
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 9)
                                 .padding(.vertical, 6)
                                 .background(
                                     selected ? Color.accentColor : Color(.tertiarySystemFill),
@@ -71,7 +82,7 @@ struct GlucoseGraphView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 2)
+                .padding(.horizontal, 1)
             }
 
             if filtered.isEmpty {
@@ -124,13 +135,28 @@ struct GlucoseGraphView: View {
                         .foregroundStyle(Color(red: 0.14, green: 0.22, blue: 0.30))
                     }
                 }
+                .chartXScale(domain: xDomain)
                 .chartYScale(domain: yLowerBound...yUpperBound)
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                        AxisValueLabel {
+                            if let date = value.as(Date.self) {
+                                if selectedRange == .daily {
+                                    Text(date, format: .dateTime.hour().minute())
+                                } else {
+                                    Text(date, format: .dateTime.month(.abbreviated).day())
+                                }
+                            }
+                        }
+                    }
+                }
                 .chartYAxis {
                     AxisMarks(position: .leading)
                 }
                 .chartPlotStyle { plot in
                     plot.clipShape(RoundedRectangle(cornerRadius: 10))
                 }
+                .padding(.trailing, 10)
                 .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity)
             }
 
